@@ -1,0 +1,88 @@
+Docker exec -it mongoDB mongosh -u root -p example --authenticationDatabase admin
+
+If you’re trying to use a database or a collection which doesn’t exist, mongosh will create that one for you.
+
+Hierarchical Order:
+-> database    
+    -> Collections
+       -> Objects
+
+Commands:
+
+cls - to clear the contents in the Terminal
+
+show Collections
+
+
+db.createDatabase()
+db.dropDatabase()
+db.createCollection(“students”)
+db.createCollection("teachers", {capped:true, size:100000, max:100}, {autoIndexId:false})
+db.teachers.drop()
+
+
+
+db.students.insertOne()
+db.students.insertMany() // Has to be an array type
+
+FIND:
+    db.students.find() 
+    db.students.find({Query}, {Projection})
+    Examples:
+        db.students.find({name:"Vishnu"})
+        db.students.find({name:"Vishnu", age:17}) - Checking more than two conditions
+        db.students.find({}, {_id:false, name:true}) - Filter the records and project against the given parameters.
+
+SET: (Updated the existing value for the provided field)
+    db.students.updateOne({"_id": ObjectId('688ba185299d021f5374e39b')}, {$set:{"age":"18"}})
+
+UNSET: (will remove the field from the object)
+    db.students.update({name:"Vishnu"}, {$unset:{class:""}})    
+
+EXISTS: (checks the existence of a field inside the objects)
+    db.students.updateMany({address:{$exists:false}}, {$set:{address:"NA"}})
+
+UPDATE: (Always use the ID column to ensure the correct update on the records)
+
+    If your filter matches more than one record, but still you're using updateOne, the query won't faill but It will update only a single record. 
+
+    db.students.updateOne({Filter}, {Update})
+    db.students.updateMany({Filter}, {Update})
+    Example:
+        db.students.updateOne({name:"Larry"}, {$set:{fulltime:true}})
+
+DELETE:
+    db.students.deleteOne({filter})
+    db.students.deleteMany({filter})
+
+COMPARISON OPERATOR:
+
+    $ne, $lt, $gt, $lte, $gte
+
+    $nin,$in: (Filters should be in Array Type)
+            db.students.find({"name":{$in:["Ravi", "Vishnu", "Larrqy"]}})
+
+    examples:
+        db.students.find({age:{$gt:3}})
+        db.students.find({age:{$gt:3, $lt:20}}) - Nested filters
+
+LOGICAL OPERATOR:
+    $and, $or, $nor, $not
+
+    db.students.find({$and:[{age:{$exists:true}}, {fulltime:true}]})
+
+SORT:
+    db.students.find().sort({name : 1}) // 1 for alphabetical order, -1 for reverse alphabetical order
+
+LIMIT:
+    db.students.find().limit(1) // limits the number of output documents
+
+EXPLAIN the SQL Command:
+    db.students.find({$and:[{age:{$exists:true}}, {fulltime:true}]}).explain("executionStats")
+
+INDEX:
+    db.students.createIndex({name:1})   
+    db.students.getIndexes()
+    db.students.dropIndex("name_1")
+
+
